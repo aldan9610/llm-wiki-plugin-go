@@ -408,6 +408,7 @@ Common options:
 	fs.StringVar(&indexDir, "index", "", "Graph directory (default: <wiki-dir>/graph).")
 	fs.BoolVar(&jsonOut, "json", false, "Emit JSON.")
 	fs.StringVar(&params.Node, "node", "", "Node id for neighbors or facts.")
+	fs.StringVar(&params.Node, "about", "", "Node id for facts (alias of --node).")
 	fs.StringVar(&params.Subject, "subject", "", "Subject node id for edges.")
 	fs.StringVar(&params.From, "from", "", "Path start node.")
 	fs.StringVar(&params.To, "to", "", "Path end node.")
