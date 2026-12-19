@@ -20,12 +20,13 @@ type fakeServer struct {
 	server   *httptest.Server
 	failNext int // respond 500 this many times before normal behavior
 	pages    map[string]string
+	rawFiles map[string]string // path -> sha256
 	commits  []map[string]any
 }
 
 func newFakeServer(t *testing.T) *fakeServer {
 	t.Helper()
-	f := &fakeServer{pages: map[string]string{}}
+	f := &fakeServer{pages: map[string]string{}, rawFiles: map[string]string{}}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/v1/whoami", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]any{"wiki": "main", "label": "agent", "scopes": []string{"read", "write"}, "admin": false})
@@ -105,8 +106,33 @@ func newFakeServer(t *testing.T) *fakeServer {
 	mux.HandleFunc("/api/v1/settings", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]any{"decisions": map[string]any{"enabled": true}})
 	})
-	mux.HandleFunc("/api/v1/raw", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, []map[string]any{{"path": "papers/x.pdf", "sha256": "abc", "bytes": 3, "content_type": "application/pdf", "uploaded_at": "2026-01-01"}})
+	mux.HandleFunc("/api/v1/raw/", func(w http.ResponseWriter, r *http.Request) {
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		switch {
+		case r.Method == http.MethodPut:
+			data := make([]byte, r.ContentLength)
+			r.Body.Read(data)
+			rel := strings.TrimPrefix(r.URL.Path, "/api/v1/raw/")
+			sha := sha256Bytes(data)
+			f.rawFiles[rel] = sha
+			w.WriteHeader(201)
+			writeJSON(w, map[string]any{"path": rel, "sha256": sha, "bytes": len(data)})
+		case r.URL.Query().Has("prefix"):
+			var entries []map[string]any
+			for path, sha := range f.rawFiles {
+				entries = append(entries, map[string]any{"path": path, "sha256": sha, "bytes": 10, "content_type": "application/pdf", "uploaded_at": "2026-01-01"})
+			}
+			if entries == nil {
+				entries = []map[string]any{}
+			}
+			writeJSON(w, entries)
+		default:
+			rel := strings.TrimPrefix(r.URL.Path, "/api/v1/raw/")
+			content := "raw:" + rel
+			w.Header().Set("X-Content-SHA256", sha256Bytes([]byte(content)))
+			w.Write([]byte(content))
+		}
 	})
 	mux.HandleFunc("/api/v1/export", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/x-ndjson")
