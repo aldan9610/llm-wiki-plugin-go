@@ -23,6 +23,9 @@ const Version = "4.0.1"
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
+		if errors.Is(err, errHelp) {
+			os.Exit(0)
+		}
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(exitCodeFor(err))
 	}

@@ -32,7 +32,7 @@ func cmdRemote(args []string) error {
 Usage:
   llm-wiki remote login --url https://wiki.example.workers.dev --token lw_main_...`)
 		var opts remote.LoginOptions
-		addRemoteGlobals(fs, &opts.Global, &opts.JSON)
+		addRemoteBase(fs, &opts.Global, &opts.JSON)
 		fs.StringVar(&opts.LoginURL, "url", "", "Server URL, for example https://wiki.example.workers.dev.")
 		fs.StringVar(&opts.Token, "token", "", "Token. Use '-' to read it from standard input.")
 		positional, err := parseMixed(fs, rest)
@@ -429,10 +429,18 @@ func remoteRaw(ctx context.Context, fs *flagSet, global remote.GlobalOptions, js
 	return remote.RawCommand(ctx, global, action, file, asPath, contentType, path, output, prefix, jsonOut, os.Stdout, os.Stderr)
 }
 
-func addRemoteGlobals(fs *flagSet, global *remote.GlobalOptions, jsonOut *bool) {
+// addRemoteBase registers the flags every remote subcommand accepts
+// (the argparse "base" parser: --json, --profile, --wiki).
+func addRemoteBase(fs *flagSet, global *remote.GlobalOptions, jsonOut *bool) {
 	fs.BoolVar(jsonOut, "json", false, "Print JSON output.")
 	fs.StringVar(&global.Profile, "profile", "", "Use this saved profile.")
 	fs.StringVar(&global.Wiki, "wiki", "", "Select this wiki (admin token only).")
+}
+
+// addRemoteGlobals registers the shared connection flags (the argparse
+// "common" parser: base plus --url).
+func addRemoteGlobals(fs *flagSet, global *remote.GlobalOptions, jsonOut *bool) {
+	addRemoteBase(fs, global, jsonOut)
 	fs.StringVar(&global.URL, "url", "", "Use this server URL.")
 }
 
