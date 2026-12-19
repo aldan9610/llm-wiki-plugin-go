@@ -148,6 +148,18 @@ go build -o llm-wiki .
 go test ./...
 ```
 
+There is also an end-to-end functional suite that exercises every
+integration the tool supports against a realistic 18-page fixture wiki:
+the local CLI workflow, the optional `/embeddings` semantic backend
+(mock server), the graph layer, the hosted-wiki client against a mock
+`/api/v1` server (all `remote` subcommands, import/pull round-trips,
+conflict exit codes), and the eight MCP client configs including a
+real `initialize → tools/list → tools/call` session:
+
+```bash
+scripts/functional/run.sh go
+```
+
 Or install directly:
 
 ```bash
