@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"llm-wiki-go/internal/remote"
+	"github.com/aldan9610/llm-wiki-plugin-go/internal/remote"
 )
 
 // flagSet aliases the standard FlagSet for the helper signatures below.

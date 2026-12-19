@@ -13,9 +13,9 @@ import (
 	"strconv"
 	"strings"
 
-	"llm-wiki-go/internal/graph"
-	"llm-wiki-go/internal/remote"
-	"llm-wiki-go/internal/wiki"
+	"github.com/aldan9610/llm-wiki-plugin-go/internal/graph"
+	"github.com/aldan9610/llm-wiki-plugin-go/internal/remote"
+	"github.com/aldan9610/llm-wiki-plugin-go/internal/wiki"
 )
 
 // Version mirrors the upstream plugin version this port tracks.

@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"llm-wiki-go/internal/wiki"
+	"github.com/aldan9610/llm-wiki-plugin-go/internal/wiki"
 )
 
 // GraphPage is one page collected for the graph tools, with typed

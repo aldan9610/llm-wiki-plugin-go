@@ -148,12 +148,18 @@ go build -o llm-wiki .
 go test ./...
 ```
 
-The module path is `llm-wiki-go`. If you host this under a GitHub account,
-align the module path once:
+Or install directly:
+
+```bash
+go install github.com/aldan9610/llm-wiki-plugin-go@latest
+```
+
+The module path is `github.com/aldan9610/llm-wiki-plugin-go`. If you fork
+it under a different account, align it once:
 
 ```bash
 go mod edit -module github.com/<you>/llm-wiki-plugin-go
-find . -name '*.go' -exec sed -i 's|llm-wiki-go/|github.com/<you>/llm-wiki-plugin-go/|g' {} +
+find . -name '*.go' -exec sed -i 's|github.com/aldan9610/llm-wiki-plugin-go/|github.com/<you>/llm-wiki-plugin-go/|g' {} +
 go build ./...
 ```
 
