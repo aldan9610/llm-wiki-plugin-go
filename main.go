@@ -301,6 +301,9 @@ func cmdGraph(args []string) error {
 	}
 	sub, rest := args[0], args[1:]
 	switch sub {
+	case "-h", "--help":
+		graphUsage(os.Stdout)
+		return nil
 	case "extract":
 		return cmdGraphExtract(rest)
 	case "lint":

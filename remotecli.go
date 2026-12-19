@@ -20,6 +20,10 @@ func cmdRemote(args []string) error {
 	}
 	sub, rest := args[0], args[1:]
 	ctx := context.Background()
+	if sub == "-h" || sub == "--help" {
+		remoteUsage(os.Stdout)
+		return nil
+	}
 	var global remote.GlobalOptions
 	var jsonOut bool
 	fs := newFlagSet("llm-wiki remote "+sub, "")
@@ -290,8 +294,12 @@ Run the command again after a failure. It continues from the last good batch.`)
 			fs.Usage()
 			os.Exit(2)
 		}
-		opts.Op = positional[0]
-		opts.Args = positional[1:]
+		if opts.Op == "" {
+			opts.Op = positional[0]
+			opts.Args = positional[1:]
+		} else {
+			opts.Args = positional
+		}
 		if depth > 0 {
 			opts.Depth = &depth
 		}
