@@ -27,3 +27,35 @@ needed.
 2. Run `llm-wiki graph lint wiki/` — catches unknown predicates, broken object references, missing evidence, alias collisions.
 3. Run `llm-wiki graph extract wiki/ --out wiki/graph` — regenerates the artifacts above.
 4. Query with `llm-wiki graph query wiki/ neighbors --node product:konvy` (or `edges`, `path`, `facts`).
+
+## Declaring typed relationships
+
+Put them under a top-level `graph:` key in a page's frontmatter. The
+`object` is a node id (`<node_type>:<slug>`), and `source` is the **bare
+slug of a source page** (no `[[ ]]` brackets — `graph lint` flags
+anything else as a broken source reference). Predicates that declare
+`requires_evidence: true` in the ontology must also carry an `evidence`
+quote. Example from an `entities/` page:
+
+```yaml
+---
+type: entity
+kind: person
+title: "Ada Lovelace"
+sources: [analytical-engine-notes]
+graph:
+  node_type: person
+  aliases: [Ada]
+  relationships:
+    - predicate: proposed
+      object: decision:build-analytical-engine
+      source: analytical-engine-notes
+      evidence: "The notes credit Lovelace with the concept."
+      confidence: high
+      status: current
+---
+```
+
+Optional per-relationship fields: `confidence` (high/medium/low),
+`status` (current/superseded), `valid_from`, `valid_to`, `notes`,
+`raw_ref`, `contradicts`, `supersedes`.
