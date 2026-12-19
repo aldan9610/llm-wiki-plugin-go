@@ -1,0 +1,8 @@
+# Binaries and test artifacts
+llm-wiki
+*.test
+*.out
+
+# Editor noise
+.DS_Store
+*.swp
