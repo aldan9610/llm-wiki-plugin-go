@@ -209,11 +209,10 @@ func saveVectorCache(path string, cache vectorCacheFile) error {
 	return os.Rename(tmp, path)
 }
 
-// SemanticOrder syncs the vector cache for all known sections and returns
-// the allowed sections ranked by cosine distance to the query, keeping
-// only distances within MaxCosineDistance and at most SemanticTopK of them
-// (local_semantic_order in wiki_search.py).
-func SemanticOrder(query string, all []SectionRow, allowed map[string]bool, wikiRoot string, embedder Embedder, errOut io.Writer) ([]string, error) {
+// SyncVectorIndex synchronizes the vector cache with all known sections:
+// new or changed sections are embedded, stale sections are dropped. It
+// returns the synced cache (setup_wiki.py's prepare step).
+func SyncVectorIndex(wikiRoot string, all []SectionRow, embedder Embedder, errOut io.Writer) (vectorCacheFile, error) {
 	cachePath := filepath.Join(wikiRoot, ".wiki-cache", vectorCacheName)
 	cache, hadFile := loadVectorCache(cachePath, embedder.Model())
 	if !hadFile {
@@ -250,10 +249,10 @@ func SemanticOrder(query string, all []SectionRow, allowed map[string]bool, wiki
 		}
 		vectors, err := embedder.EmbedPassages(context.Background(), texts)
 		if err != nil {
-			return nil, err
+			return cache, err
 		}
 		if len(vectors) != len(changed) {
-			return nil, fmt.Errorf("embedding model returned %d vectors for %d sections", len(vectors), len(changed))
+			return cache, fmt.Errorf("embedding model returned %d vectors for %d sections", len(vectors), len(changed))
 		}
 		for k, i := range changed {
 			loc := current[i]
@@ -263,13 +262,30 @@ func SemanticOrder(query string, all []SectionRow, allowed map[string]bool, wiki
 	}
 	if dirty {
 		if err := saveVectorCache(cachePath, cache); err != nil {
-			return nil, err
+			return cache, err
 		}
+	}
+	return cache, nil
+}
+
+// SemanticOrder syncs the vector cache for all known sections and returns
+// the allowed sections ranked by cosine distance to the query, keeping
+// only distances within MaxCosineDistance and at most SemanticTopK of them
+// (local_semantic_order in wiki_search.py).
+func SemanticOrder(query string, all []SectionRow, allowed map[string]bool, wikiRoot string, embedder Embedder, errOut io.Writer) ([]string, error) {
+	cache, err := SyncVectorIndex(wikiRoot, all, embedder, errOut)
+	if err != nil {
+		return nil, err
 	}
 
 	queryVector, err := embedder.EmbedQuery(context.Background(), query)
 	if err != nil {
 		return nil, err
+	}
+
+	current := make([]string, 0, len(all))
+	for i := range all {
+		current = append(current, SectionLocator(all[i].Page, all[i].SectionIndex))
 	}
 
 	type candidate struct {

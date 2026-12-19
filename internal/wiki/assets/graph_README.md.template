@@ -1,0 +1,29 @@
+# Wiki Graph Layer
+
+This directory holds the compiled knowledge graph derived from the markdown
+wiki. **Markdown is canonical.** Everything here can be deleted and rebuilt
+without losing knowledge:
+
+```bash
+llm-wiki graph extract wiki/ --out wiki/graph
+```
+
+## Files
+
+| File | Purpose | Tracking |
+|------|---------|----------|
+| `ontology.yaml` | Declares node types and predicates the graph recognises. The contract `llm-wiki graph lint` validates against. | **Tracked. Edit by hand.** |
+| `nodes.jsonl` | One JSON object per node, sorted by id. | Generated. Track if you want graph diffs in PRs; otherwise gitignore. |
+| `edges.jsonl` | One JSON object per edge, sorted by id. Includes typed semantic edges, `mentions`, `sourced_from`, and `summarizes_raw`. | Generated. Same trade-off as `nodes.jsonl`. |
+| `graph.graphml` | GraphML export for tools like Gephi or yEd. | Generated. Gitignored by default. |
+
+The upstream Python plugin additionally emits `graph.sqlite`; this port's
+`llm-wiki graph query` reads the JSONL index directly, so no SQLite writer is
+needed.
+
+## Workflow
+
+1. Author or edit a wiki page. Add typed `graph.relationships` only when an explicit source supports them.
+2. Run `llm-wiki graph lint wiki/` — catches unknown predicates, broken object references, missing evidence, alias collisions.
+3. Run `llm-wiki graph extract wiki/ --out wiki/graph` — regenerates the artifacts above.
+4. Query with `llm-wiki graph query wiki/ neighbors --node product:konvy` (or `edges`, `path`, `facts`).
