@@ -358,6 +358,7 @@ type ImportOptions struct {
 	BatchFiles int
 	BatchBytes int
 	Overwrite  bool
+	JSON       bool // accepted for compatibility; the report is JSON either way
 }
 
 // ImportCommand copies a local wiki to the server. It never changes the

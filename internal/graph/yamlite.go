@@ -56,6 +56,14 @@ func (m *Map) Keys() []string {
 	return m.keys
 }
 
+// Len returns the number of keys.
+func (m *Map) Len() int {
+	if m == nil {
+		return 0
+	}
+	return len(m.keys)
+}
+
 // GetMap returns key's value as a *Map, or nil.
 func (m *Map) GetMap(key string) *Map {
 	v, _ := m.Get(key).(*Map)

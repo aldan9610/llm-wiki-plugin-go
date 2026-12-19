@@ -158,11 +158,3 @@ func TestYamliteEmpty(t *testing.T) {
 		t.Errorf("expected empty map")
 	}
 }
-
-// Len returns the number of keys.
-func (m *Map) Len() int {
-	if m == nil {
-		return 0
-	}
-	return len(m.keys)
-}
