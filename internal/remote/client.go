@@ -19,6 +19,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -342,7 +343,9 @@ func LoadConfig(errOut io.Writer) *Config {
 	if err != nil {
 		return cfg
 	}
-	if info, err := os.Stat(path); err == nil && info.Mode().Perm()&0o077 != 0 {
+	// POSIX permission bits are meaningless on Windows (regular files
+	// report 0666), so the chmod hint only applies to Unix-like systems.
+	if info, err := os.Stat(path); err == nil && runtime.GOOS != "windows" && info.Mode().Perm()&0o077 != 0 {
 		Note(errOut, fmt.Sprintf("Warning: %s has mode %o. Run: chmod 600 %s", path, info.Mode().Perm(), path))
 	}
 	if err := json.Unmarshal(raw, cfg); err != nil {
